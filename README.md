@@ -1,35 +1,20 @@
 # ADSBiq history — daily ADS-B aircraft data
 
-[![Latest release](https://img.shields.io/github/v/release/Sky-Power-Services/adsbiq-data?display_name=tag&label=latest%20day&color=brightgreen)](https://github.com/Sky-Power-Services/adsbiq-data/releases/latest)
-[![Updated daily](https://img.shields.io/badge/updated-daily%20~00%3A30%20UTC-blue)](https://github.com/Sky-Power-Services/adsbiq-data/releases)
-[![License: ODbL-1.0](https://img.shields.io/badge/license-ODbL--1.0-lightgrey)](LICENSE)
-
 Free, open daily snapshots of aircraft seen by the [ADSBiq](https://adsbiq.com)
-feeder network. One [Release](../../releases) per UTC day, generated
-automatically. Inspired by [adsb.lol](https://github.com/adsblol)'s open-data
-drops.
+feeder network. One [Release](../../releases) per UTC **month**, holding one
+Parquet file per day, generated automatically. Inspired by
+[adsb.lol](https://github.com/adsblol)'s open-data drops.
 
 ## What's in each release
+Each monthly release (tag `YYYY-MM`) holds one file per UTC day:
+
 | Asset | Description |
 |---|---|
 | `aircraft_diffs_<date>.parquet` | That day's ADS-B aircraft state, as append-only **diffs** (zstd Parquet) |
-| `manifest_<date>.json` | `rows`, `bytes`, `sha256`, schema note, license |
 
-## Latest — permanent download link
-
-The newest day is always at a fixed URL (no date needed):
-
-```bash
-curl -L -o aircraft_diffs_latest.parquet \n  https://github.com/Sky-Power-Services/adsbiq-data/releases/latest/download/aircraft_diffs_latest.parquet
-```
-
-Or query it in place — DuckDB reads the release URL directly:
-
-```sql
-SELECT * FROM 'https://github.com/Sky-Power-Services/adsbiq-data/releases/latest/download/aircraft_diffs_latest.parquet' LIMIT 10;
-```
-
-A committed **`sample.parquet`** (200 rows) at the repo root lets you peek at the schema without a download.
+Per-day **row counts and SHA-256 checksums** are listed in the release notes.
+Download a specific day at
+`.../releases/download/<YYYY-MM>/aircraft_diffs_<date>.parquet`.
 
 ## Data model — append-only diffs
 Rows are time-ordered state changes, not full snapshots every tick (keeps files
@@ -46,8 +31,7 @@ kept when the aircraft *does something* — a heading change ≥ 5°, an altitud
 ≥ 80 ft, or a state change (squawk/callsign/snapshot/removal) — plus a **30 s
 heartbeat** so straight cruise still has a point at least every 30 s. The result:
 turns and climbs keep full detail, while redundant cruise points are dropped
-(~10× smaller files). The exact thresholds are recorded in each `manifest.json`
-under `thinning`, with `raw_points` vs kept `rows`.
+(~10× smaller files). The exact thresholds are those listed above.
 
 Files are sorted by `(hex, ts)`. `lat`/`lon` are degrees; `alt_*`/`gs`/`ias`/`tas`
 and the rate fields are integers.
@@ -56,24 +40,18 @@ and the rate fields are integers.
 `ts` (UTC timestamp), `date`, `is_snapshot`, `is_removed`, `hex` (ICAO 24-bit),
 `src`, `flight`, `lat`, `lon`, `alt_baro`, `alt_geom`, `gs`, `track`, `squawk`,
 `type`, `category`, plus the full readsb field set (nav_*, nic/nac/sil quality,
-winds `wd`/`ws`, `oat`/`tat`, etc.). See `manifest.json` and the Parquet schema
-for the complete list.
+winds `wd`/`ws`, `oat`/`tat`, etc.). See the Parquet schema for the complete list.
 
 ## Loading
 ```python
 import duckdb
-duckdb.sql("SELECT hex, ts, lat, lon, alt_baro FROM 'aircraft_diffs_2026-06-27.parquet' WHERE is_snapshot LIMIT 10")
+# read a specific day straight from GitHub (no download needed)
+duckdb.sql("SELECT hex, ts, lat, lon, alt_baro FROM read_parquet('https://github.com/Sky-Power-Services/adsbiq-data/releases/download/2026-06/aircraft_diffs_2026-06-27.parquet') WHERE is_snapshot LIMIT 10")
 ```
 ```python
 import pandas as pd
 df = pd.read_parquet("aircraft_diffs_2026-06-27.parquet")
 ```
-
-## Related
-
-- [vdliq-data](https://github.com/Sky-Power-Services/vdliq-data) — VDL2/ACARS datalink message data
-- [adsbiq-feeder](https://github.com/adsbiq/adsbiq-feeder) — join the network: open-source feeder install scripts
-- [ADSBiq](https://adsbiq.com) · [become a feeder](https://adsbiq.com/join) · open data at [adsbiq.com/data](https://adsbiq.com/data)
 
 ## License
 Open Database License (**ODbL-1.0**). Attribution: "ADSBiq feeder network".
