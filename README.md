@@ -56,6 +56,14 @@ df = pd.read_parquet("aircraft_diffs_2026-06-27.parquet")
 ## License
 Open Database License (**ODbL-1.0**). Attribution: "ADSBiq feeder network".
 
+## Citation
+
+A bounded, immutable Caribbean sample is archived on Zenodo with a permanent
+DOI: [10.5281/zenodo.22062551](https://doi.org/10.5281/zenodo.22062551).
+Use that DOI when citing the sample in research, teaching materials, or derived
+work. The GitHub releases remain the source for the continuously published
+daily files.
+
 ## Machine-readable Data Package
 
 [`datapackage.json`](datapackage.json) describes the small repository sample using the Frictionless Data Package convention. Production daily files remain release assets so the descriptor stays stable and lightweight.
