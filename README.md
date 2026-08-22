@@ -55,3 +55,7 @@ df = pd.read_parquet("aircraft_diffs_2026-06-27.parquet")
 
 ## License
 Open Database License (**ODbL-1.0**). Attribution: "ADSBiq feeder network".
+
+## Machine-readable Data Package
+
+[`datapackage.json`](datapackage.json) describes the small repository sample using the Frictionless Data Package convention. Production daily files remain release assets so the descriptor stays stable and lightweight.
