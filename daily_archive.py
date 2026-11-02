@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ADSBiq daily history archiver — adsb.lol-style free GitHub data drop.
+"""ADSBiq daily history archiver — free GitHub data drop.
 
 Reads ONE day's partition of the append-only aircraft-diffs lake and packages it
 as a single zstd-compressed Parquet plus a JSON manifest, ready to publish as a
@@ -41,7 +41,7 @@ import os
 import sys
 
 
-# Adaptive-thinning thresholds (adsb.lol trace style). Env-overridable.
+# Adaptive-thinning thresholds (trace style). Env-overridable.
 # A point is kept on a real maneuver OR a heartbeat OR a state change, so straight
 # cruise collapses to one point per heartbeat while turns/climbs stay full-detail.
 _THIN_HEARTBEAT_S = int(os.environ.get("THIN_HEARTBEAT_S", "30"))   # min one point / aircraft / Ns
@@ -155,7 +155,7 @@ def build(date: str, source_base: str, region: str, out_dir: str) -> dict:
     src_cols = [r[0] for r in con.execute(f"DESCRIBE SELECT * FROM {src}").fetchall()]
     proj = ", ".join(f"CAST({c} AS INTEGER) AS {c}" if c in _INT_FIELDS else c for c in src_cols)
 
-    # Adaptive thinning (adsb.lol trace style): keep a point when the aircraft does
+    # Adaptive thinning (trace style): keep a point when the aircraft does
     # something real (turn/climb), at a state change, or at a heartbeat — otherwise
     # drop redundant cruise points. Circular track diff handles the 0/360 wrap.
     #
