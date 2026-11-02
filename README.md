@@ -1,9 +1,10 @@
 # ADSBiq history — daily ADS-B aircraft data
 
+> **This archive is no longer updated.** The last daily file is for 2026-10-10. Existing files remain available; on 2026-11-02 they were reissued with privacy-restricted aircraft removed (row counts and checksums in each release's notes were updated accordingly).
+
 Free, open daily snapshots of aircraft seen by the [ADSBiq](https://adsbiq.com)
 feeder network. One [Release](../../releases) per UTC **month**, holding one
-Parquet file per day, generated automatically. Inspired by
-[adsb.lol](https://github.com/adsblol)'s open-data drops.
+Parquet file per day, generated automatically.
 
 ## What's in each release
 Each monthly release (tag `YYYY-MM`) holds one file per UTC day:
@@ -26,7 +27,7 @@ small):
 To reconstruct full state at any time, forward-fill per `hex` ordered by `ts`.
 
 ## Resolution — adaptive trace thinning
-Rows are **adaptively thinned** (adsb.lol trace style), not raw 1 Hz. A point is
+Rows are **adaptively thinned** (trace style), not raw 1 Hz. A point is
 kept when the aircraft *does something* — a heading change ≥ 5°, an altitude change
 ≥ 80 ft, or a state change (squawk/callsign/snapshot/removal) — plus a **30 s
 heartbeat** so straight cruise still has a point at least every 30 s. The result:
