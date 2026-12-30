@@ -1,8 +1,8 @@
 # ADSBiq history — daily ADS-B aircraft data
 
-> **Daily files are back, starting with 2026-12-29.** There are no files for
-> 2026-10-11 through 2026-12-28. Privacy-restricted aircraft are removed from
-> every file, old and new.
+> **Daily files are back.** Every day from 2026-10-12 on has been filled in, and
+> a new file is published each night. There is no file for 2026-10-11.
+> Privacy-restricted aircraft are removed from every file, old and new.
 
 Free, open daily snapshots of aircraft seen by the [ADSBiq](https://adsbiq.com)
 feeder network with privacy-restricted aircraft removed. One
