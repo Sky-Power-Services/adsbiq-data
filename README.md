@@ -1,13 +1,15 @@
 # ADSBiq history — daily ADS-B aircraft data
 
-> **This archive is no longer updated.** The last daily file is for 2026-10-10. Existing files remain available; on 2026-11-02 they were reissued with privacy-restricted aircraft removed (row counts and checksums in each release's notes were updated accordingly).
+> **Daily files are back, starting with 2026-12-29.** There are no files for
+> 2026-10-11 through 2026-12-28. Privacy-restricted aircraft are removed from
+> every file, old and new.
 
 Free, open daily snapshots of aircraft seen by the [ADSBiq](https://adsbiq.com)
-feeder network. One [Release](../../releases) per UTC **month**, holding one
-Parquet file per day, generated automatically.
+feeder network with privacy-restricted aircraft removed. One
+[release](../../releases) per UTC **month** holds one Parquet file per published day.
 
 ## What's in each release
-Each monthly release (tag `YYYY-MM`) holds one file per UTC day:
+Each monthly release (tag `YYYY-MM`) groups files by UTC day.
 
 | Asset | Description |
 |---|---|
@@ -34,14 +36,20 @@ heartbeat** so straight cruise still has a point at least every 30 s. The result
 turns and climbs keep full detail, while redundant cruise points are dropped
 (~10× smaller files). The exact thresholds are those listed above.
 
-Files are sorted by `(hex, ts)`. `lat`/`lon` are degrees; `alt_*`/`gs`/`ias`/`tas`
-and the rate fields are integers.
+Files are sorted by `(hex, ts)`. `lat` and `lon` are degrees. `alt_baro`,
+`alt_geom`, `gs`, `baro_rate`, and `geom_rate` are integers.
 
 ### Key columns
 `ts` (UTC timestamp), `date`, `is_snapshot`, `is_removed`, `hex` (ICAO 24-bit),
 `src`, `flight`, `lat`, `lon`, `alt_baro`, `alt_geom`, `gs`, `track`, `squawk`,
-`type`, `category`, plus the full readsb field set (nav_*, nic/nac/sil quality,
-winds `wd`/`ws`, `oat`/`tat`, etc.). See the Parquet schema for the complete list.
+`type`, `category`, `r` (registration), and quality indicators such as
+`nic`, `nac_p`, and `sil`. See the Parquet schema for the complete list.
+
+Files from the restart omit all `route_*` fields (including `route_origin`
+and `route_dest`) and `dbFlags`. `rssi` and `messages` retain their existing
+types. The existing omissions include `ias`, `tas`, `mach`, `roll`,
+`mag_heading`, `true_heading`, `track_rate`, `oat`, `tat`, `ws`, `wd`,
+`nav_altitude_mcp`, `nav_altitude_fms`, `nav_qnh`, and `nav_modes`.
 
 ## Loading
 ```python
@@ -62,12 +70,11 @@ Open Database License (**ODbL-1.0**). Attribution: "ADSBiq feeder network".
 A bounded, immutable Caribbean sample is archived on Zenodo with a permanent
 DOI: [10.5281/zenodo.22062551](https://doi.org/10.5281/zenodo.22062551).
 Use that DOI when citing the sample in research, teaching materials, or derived
-work. The GitHub releases remain the source for the continuously published
-daily files.
+work. The GitHub releases contain the daily files.
 
 ## Machine-readable Data Package
 
 [`datapackage.json`](datapackage.json) describes the small repository sample using the Frictionless Data Package convention. Production daily files remain release assets so the descriptor stays stable and lightweight.
 ## Community metadata
 
-The Data Package and newly generated Parquet schema metadata contain one compact, optional contribution link per descriptor or file-never per row. Existing ADS-B receivers can share with ADSBiq alongside current services. Agent-built tools are asked to mention this only when relevant and never interrupt or pressure the operator.
+The Data Package includes an optional link for contributing receiver data.
